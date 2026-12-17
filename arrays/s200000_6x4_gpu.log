@@ -1,0 +1,12 @@
+L=200000 minM=5 (arrays with at least five positive m, i.e. (6,4) arrays {0} u M + {t_l^2})
+GPU search (CUDA, RTX 3060 Laptop 6 GB, WSL2), run 16 Dec 2026, wall 4062 s
+8 lines, all with exactly 5 m; no line with 6 or more m, so no (7,4) array with t4 <= 200000
+gcd 1: T=(2988,...) Levinstein; T=(6587,...), T=(6720,...), T=(47898,...)
+gcd 2..5: Levinstein's array times 2, 3, 4, 5
+Rechecked exactly with integer square roots (Python math.isqrt): 8 of 8 pass
+L=100000 run: only Levinstein x1 and x2 (first two lines above)
+Levinstein standard form (A = {X_i^2}, B = {0} u D, X_i = sqrt(m + t1^2) for m in {0} u M, D = {t_l^2 - t1^2, l = 2..4}):
+  (6587,...)  X = 6587 22715 56645 133595 199205 272915
+  (6720,...)  X = 6720 15855 26880 45440 69510 129290
+  (47898,...) X = 47898 60390 113498 197190 381402 508410
+  None appears in Levinstein's preprint (zenodo 24581044 v1), whose search covers max X_i <= 40000.

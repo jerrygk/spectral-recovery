@@ -1,0 +1,27 @@
+n = 9, mode = geng, 1.1 s to read and classify
+  graphs read                  274668
+  distinct spectra             247357
+  distinct squared spectra     246990
+  graphs with a cospectral mate 51039
+  threads                      14
+
+  Theorem test: pendant at r = 1..17, ring at r = 16..32
+  pairs of distinct spectra     30592619046
+  unseparated by pendant probe  381
+  unseparated by both probes    0
+  pairs recomputed at 512 bits  0
+  largest Float64 error seen    1.4e-14
+
+  One-sample search: pendant probe at a single r in 1..4, over 246990 squared spectra
+  r = 1: Float64 pairs closer than 1e-09: 34, 512-bit check: 3 tied, the others differ by at least 2.13e-11 (0 s)
+    collision: edges [(1, 5), (2, 6), (3, 7), (4, 8), (1, 9), (2, 9), (3, 9), (4, 9)]
+           vs edges [(1, 6), (1, 7), (6, 7), (1, 8), (6, 8), (7, 8), (1, 9), (6, 9), (7, 9), (8, 9)]
+    collision: edges [(1, 6), (2, 6), (3, 6), (1, 7), (2, 7), (3, 7), (1, 8), (2, 8), (3, 8), (6, 8), (1, 9), (2, 9), (3, 9), (7, 9)]
+           vs edges [(1, 5), (2, 6), (3, 6), (2, 7), (3, 7), (6, 7), (1, 8), (2, 8), (5, 8), (1, 9), (3, 9), (5, 9)]
+    collision: edges [(1, 7), (2, 7), (3, 7), (4, 7), (1, 8), (2, 8), (5, 8), (6, 8), (7, 8), (3, 9), (4, 9), (5, 9), (6, 9), (7, 9), (8, 9)]
+           vs edges [(1, 6), (2, 6), (3, 6), (1, 7), (2, 7), (4, 7), (1, 8), (2, 8), (3, 8), (4, 8), (5, 8), (1, 9), (2, 9), (3, 9), (4, 9), (5, 9)]
+  r = 2: Float64 pairs closer than 1e-09: 35, 512-bit check: 0 tied, the others differ by at least 1.60e-11 (0 s)
+  r = 3: Float64 pairs closer than 1e-09: 36, 512-bit check: 0 tied, the others differ by at least 1.03e-11 (0 s)
+  r = 4: Float64 pairs closer than 1e-09: 42, 512-bit check: 0 tied, the others differ by at least 1.89e-12 (0 s)
+
+  total time 2.0 s

@@ -1,0 +1,340 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{thmA}{Theorem A}
+\newtheorem*{thmB}{Theorem B}
+\newtheorem*{thmC}{Theorem C}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\sq}{\square}
+
+\title[Spectral recovery from decorated graph energies]{Finite spectral recovery from decorated graph energies,\\ and an arithmetic obstruction from sumsets of squares}
+\author{Guanwei Chen}
+\address{Department of Physics and Astronomy, University College London, Gower Street, London WC1E 6BT, United Kingdom}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+The energy of a graph, the sum of the absolute values of its adjacency eigenvalues, is the Hückel total $\pi$-electron energy of the corresponding conjugated molecule and retains only a small part of the spectrum. We ask how much of the spectrum is recovered by the energies of finitely many graphs obtained from $G$ by a uniform decoration of every vertex. Attaching $r$ pendant vertices to every vertex gives the energy profile $\sum_i\sqrt{\mu_i^2+4r}$, and we prove that agreement at $2n-1$ values of $r$ forces two graphs of order $n$ to have the same squared spectrum. Adding a second decoration, which joins every vertex to all vertices of its own $r$-cycle, removes the sign ambiguity, and $4n-2$ decorated energies then determine the full adjacency spectrum of every graph. More generally, the same holds for any Hermitian matrix coupled site by site to ancilla orbitals. We then show that the number of samples is governed by Euler's problem of finding two sets of integers $A$ and $B$ such that every sum $a+b$ is a perfect square. Every such array with $k+2$ and $k$ elements yields two star forests with different squared spectra and equal decorated energies at $k$ samples. A recent $(6,4)$ array shows that no recovery theorem with four or fewer samples can hold, and we give explicit collisions at one to four samples, of orders $8$, $444$, about $3.5\times10^7$ and about $3.1\times10^{15}$. Collisions in which all relevant square roots are rational are bounded in number of samples if the Bombieri--Lang conjecture holds. A multithreaded search independently recovers the published $(5,4)$ and $(6,4)$ arrays and finds three new primitive $(5,4)$ arrays, and a GPU search finds three further primitive $(6,4)$ arrays. The analytic and combinatorial core, the reduction to arrays, the four-sample obstruction and all six new arrays are formalised in Lean~4 with Mathlib.
+\end{abstract}
+
+\keywords{Graph energy; Hückel theory; inverse spectral problem; corona product; Chebyshev systems; sumsets of squares; Euler's problem; formal verification; Lean}
+\subjclass[2020]{Primary 05C50; Secondary 11D09, 15A18, 81V55, 68V15}
+
+\maketitle
+
+\section{Introduction}
+
+In Hückel molecular orbital theory the $\pi$-electron Hamiltonian of a conjugated hydrocarbon is $\alpha I+\beta A(G)$, where $A(G)$ is the adjacency matrix of its carbon skeleton $G$ and $\beta<0$. Its eigenvalues are the orbital energies, and whenever no antibonding orbital is occupied and no bonding orbital is empty, the total $\pi$-electron energy of the closed-shell ground state is $n\alpha+\beta\,\E(G)$, where
+\[
+\E(G)=\sum_{i=1}^n\lvert\mu_i\rvert
+\]
+is the graph energy introduced by Gutman \cite{Gutman1978,LiShiGutman} and $\mu_1,\dots,\mu_n$ are the adjacency eigenvalues. A total energy is a far coarser observable than a spectrum. It forgets the signs and positions of the individual levels, and many pairs of noncospectral graphs share the same energy \cite{Bonifacio2008}. This paper asks how much of the spectrum can be recovered when we are allowed to measure the energies of finitely many graphs built from $G$ in a uniform way, and how many such measurements are needed.
+
+The decorations we use are coronas \cite{FruchtHarary}. Attaching $r$ pendant vertices to every vertex of $G$ gives $G\circ\overline K_r$, and the classical corona spectrum \cite{BarikPatiSarma,McLemanMcNicholas} shows that
+\begin{equation}\label{eq:leafprofile}
+F_G(r):=\E\bigl(G\circ\overline K_r\bigr)=\sum_{i=1}^n\sqrt{\mu_i^2+4r}.
+\end{equation}
+This profile is blind to signs. Benzene $C_6$ and the disjoint union $2K_3$ of two triangles have spectra $\{2,1,1,-1,-1,-2\}$ and $\{2,2,-1,-1,-1,-1\}$, hence the same squared spectrum and the same profile for every $r$. Joining every vertex to all vertices of its own $r$-cycle gives $G\circ C_r$, whose energy depends on $(\mu_i-2)^2$ instead, and the two decorations together recover everything.
+
+\begin{thmA}[Theorems~\ref{thm:profile}, \ref{thm:signed} and \ref{thm:graphs}]
+Let $G$ and $H$ be graphs on $n$ vertices.
+\begin{enumerate}
+\item If $F_G(r)=F_H(r)$ for $2n-1$ distinct positive integers $r$, then $G$ and $H$ have the same squared spectrum.
+\item If in addition $\E(G\circ C_r)=\E(H\circ C_r)$ for $2n-1$ distinct integers $r\ge\max\{3,2n-2\}$, then $G$ and $H$ are cospectral.
+\end{enumerate}
+The same statements hold for Hermitian matrices of order $n$ coupled site by site to ancilla orbitals of energy $0$ and $\varepsilon\neq0$ (Theorem~\ref{thm:hamiltonian}).
+\end{thmA}
+
+The proof combines a Rolle-type zero bound for sums of shifted fractional powers, a generalised Descartes rule in the tradition of Laguerre \cite{PolyaSzego,KarlinStudden}, with an elementary periodicity argument for signed multiplicities.
+
+The count $2n-1$ grows with $n$, and it is natural to ask whether it is necessary. The answer turns out to be arithmetic. Euler asked for sets $A$ and $B$ of integers all of whose sums $a+b$ are perfect squares, a problem recorded as D14 in Guy's collection \cite{Guy}. We call such a pair an $(|A|,|B|)$ \emph{square array}. Arrays with $\min(|A|,|B|)\le3$ are plentiful, $(4,4)$ arrays go back to Lagrange, Choudhry \cite{Choudhry} asked in 2025 for a $(5,4)$ array, and Levinstein \cite{Levinstein} has recently announced $(5,4)$ arrays and one primitive $(6,4)$ array. Assuming the Bombieri--Lang conjecture, once one side has at least four elements the other side is bounded by an absolute constant \cite{AABL,DujellaElsholtz,ElsholtzWurzinger}.
+
+\begin{thmB}[Theorem~\ref{thm:reduction} and Corollary~\ref{cor:four}]
+Every $(k+2,k)$ square array yields two star forests with different squared spectra whose pendant-decorated energies agree at $k$ positive integers. Consequently no recovery theorem valid for graphs of all orders can use four or fewer samples.
+\end{thmB}
+
+\begin{thmC}[Proposition~\ref{prop:conditional}]
+Collisions in which every square root involved is rational correspond to square arrays. Assuming the Bombieri--Lang conjecture, they exist for at most an absolute number of samples.
+\end{thmC}
+
+Table~\ref{tab:collisions} gives explicit collisions at one, two, three and four samples. Section~\ref{sec:search} describes two searches for square arrays, which independently recover the published $(5,4)$ and $(6,4)$ arrays and find three new primitive $(5,4)$ arrays and three new primitive $(6,4)$ arrays. Section~\ref{sec:formal} lists the statements that are formalised in Lean~4 with Mathlib. Every square array and every collision identity was checked exactly in Python, in C with GMP and in MATLAB, and the smallest collisions were also checked by diagonalising the decorated graphs directly. Section~\ref{sec:formal} states which enumerations and searches were run by a second independent implementation.
+
+\section{Decorated Hamiltonians and their energies}\label{sec:decorated}
+
+Let $A$ be a Hermitian $n\times n$ matrix with eigenvalues $\mu_1,\dots,\mu_n$. For $\varepsilon\in\mathbb{R}$ and $r>0$ set
+\begin{equation}\label{eq:decorated}
+H_{\varepsilon,r}(A)=\begin{pmatrix}A&\sqrt r\,I_n\\ \sqrt r\,I_n&\varepsilon I_n\end{pmatrix}.
+\end{equation}
+Every site is coupled with hopping $\sqrt r$ to a private ancilla orbital of energy $\varepsilon$. We write $\E(M)=\operatorname{tr}\lvert M\rvert$. For spinless free fermions this is $E_{\mathrm{full}}-2E_0$, the difference between the energy of the filled band and twice the ground-state energy at zero chemical potential.
+
+\begin{proposition}\label{prop:decorated}
+The spectrum of $H_{\varepsilon,r}(A)$ consists of the roots of $(\lambda-\mu_i)(\lambda-\varepsilon)=r$, $i=1,\dots,n$. If $\mu_i\varepsilon\le r$ for every $i$, then
+\[
+\E\bigl(H_{\varepsilon,r}(A)\bigr)=F_{A,\varepsilon}(r):=\sum_{i=1}^n\sqrt{(\mu_i-\varepsilon)^2+4r}.
+\]
+\end{proposition}
+
+\begin{proof}
+If $x_i$ is a unit eigenvector of $A$, the span of $(x_i,0)$ and $(0,x_i)$ is invariant and $H_{\varepsilon,r}$ acts on it as $\left(\begin{smallmatrix}\mu_i&\sqrt r\\ \sqrt r&\varepsilon\end{smallmatrix}\right)$. The roots $\lambda_\pm$ of this block have sum $\mu_i+\varepsilon$ and product $\mu_i\varepsilon-r\le0$, so $\lvert\lambda_+\rvert+\lvert\lambda_-\rvert=\lvert\lambda_+-\lambda_-\rvert=\sqrt{(\mu_i-\varepsilon)^2+4r}$.
+\end{proof}
+
+If $\mu_i\varepsilon>r$ the pair contributes $\lvert\mu_i+\varepsilon\rvert$ instead, so the threshold is genuinely needed.
+
+Now let $R$ be a $k$-regular graph on $r$ vertices with eigenvalues $k=\theta_1,\theta_2,\dots,\theta_r$. The corona $G\circ R$ joins every vertex $v$ of $G$ to all vertices of its own copy of $R$. An eigenvector of $R$ orthogonal to the all-ones vector, placed on one copy, is an eigenvector of $G\circ R$ with the same eigenvalue, and on the complementary space, spanned by the vertices of $G$ and the normalised all-ones vectors of the copies, the adjacency matrix acts as $H_{k,r}(A(G))$. Hence
+\begin{equation}\label{eq:corona}
+\E(G\circ R)=\sum_{i=1}^n\sqrt{(\mu_i-k)^2+4r}+n\bigl(\E(R)-k\bigr)\qquad\text{whenever }k\,\mu_{\max}(G)\le r.
+\end{equation}
+For $R=\overline K_r$ we have $k=0$, and \eqref{eq:corona} is \eqref{eq:leafprofile}. For $R=C_r$ with $r\ge3$ we have $k=2$, and since $\mu_{\max}(G)\le n-1$ the formula holds for $r\ge\max\{3,2n-2\}$. We checked \eqref{eq:corona} against direct diagonalisation for $300$ random graphs with $n\le7$, with maximal deviation $2\times10^{-13}$, and confirmed that it fails below the threshold, for example for $K_6\circ C_3$. Counting the eigenvalues of $C_r$ shows that $\E(G\circ C_r)$ is also a Hückel $\pi$-energy of the neutral network exactly when $r\equiv0,1\pmod 4$ and $r\ge4$, so we state the results for graph energy.
+
+\section{A zero bound for shifted fractional powers}\label{sec:zero}
+
+For a finite set $B\subset\mathbb{R}$, coefficients $d_b$ and an exponent $\alpha$ put
+\[
+h_{B,d,\alpha}(t)=\sum_{b\in B}d_b(1+bt)^{\alpha},\qquad D_B=\{t:1+bt>0\ \text{for all}\ b\in B\},
+\]
+and note that $D_B$ is an interval.
+
+\begin{theorem}[\lean{zeros\_lt\_card}]\label{thm:zeros}
+If $B\neq\emptyset$, every $d_b\neq0$ and $\alpha\notin\{0,1,2,\dots\}$, then $h_{B,d,\alpha}$ has fewer than $\lvert B\rvert$ distinct zeros in $D_B$.
+\end{theorem}
+
+\begin{proof}
+By induction on $\lvert B\rvert$, for all $\alpha$ and $d$ simultaneously. A single term has no zeros. Otherwise fix $b_0\in B$ and put $u=(1+b_0t)^{-\alpha}h_{B,d,\alpha}$, which has the same zeros. Using $(1+bt)^{\alpha}=(1+bt)^{\alpha-1}(1+bt)$ one finds
+\[
+u'(t)=(1+b_0t)^{-\alpha-1}\sum_{b\in B\setminus\{b_0\}}\alpha(b-b_0)d_b\,(1+bt)^{\alpha-1},
+\]
+a combination of $\lvert B\rvert-1$ terms with nonzero coefficients and exponent $\alpha-1\notin\{0,1,\dots\}$. If $h$ had $N$ zeros in $D_B$, Rolle's theorem would give $N-1$ zeros of $u'$ between them, and the induction hypothesis gives $N-1<\lvert B\rvert-1$.
+\end{proof}
+
+\section{Recovery}\label{sec:recovery}
+
+\begin{theorem}[\lean{sqrt\_profile\_injective}]\label{thm:profile}
+Let $P$ and $Q$ be multisets of nonnegative reals of the same size $n$. If $\sum_{a\in P}\sqrt{a+4r}=\sum_{a\in Q}\sqrt{a+4r}$ for $2n-1$ distinct $r>0$, then $P=Q$. More precisely, $q-1$ samples suffice when $P\cup Q$ has $q$ distinct values.
+\end{theorem}
+
+\begin{proof}
+Let $c_a$ be the multiplicity of $a$ in $P$ minus that in $Q$, and $S=\{a:c_a\neq0\}$. With $t=1/(4r)$ we have $\sqrt{a+4r}=\sqrt{4r}(1+at)^{1/2}$, so every sample is a zero of $h_{S,c,1/2}$ at a positive $t$, and equal sizes give the further zero $h_{S,c,1/2}(0)=\sum c_a=0$. If $S\neq\emptyset$ this gives $\lvert S\rvert$ or more zeros in $D_S\supset[0,\infty)$, contradicting Theorem~\ref{thm:zeros}.
+\end{proof}
+
+\begin{theorem}[\lean{signed\_recovery}]\label{thm:signed}
+Let $s$ and $t$ be finite multisets of reals and $\varepsilon\neq0$. If $\{x^2:x\in s\}=\{x^2:x\in t\}$ and $\{(x-\varepsilon)^2:x\in s\}=\{(x-\varepsilon)^2:x\in t\}$, then $s=t$.
+\end{theorem}
+
+\begin{proof}
+Let $\delta(x)$ be the multiplicity of $x$ in $s$ minus that in $t$, a function of finite support. The hypotheses say that $\delta(y)+\delta(-y)=0$ and $\delta(\varepsilon+y)+\delta(\varepsilon-y)=0$ for all $y$. Taking $y=w+\varepsilon$ in the second and using the first gives $\delta(w+2\varepsilon)=\delta(w)$. A $2\varepsilon$-periodic function of finite support vanishes.
+\end{proof}
+
+\begin{theorem}[\lean{spectrum\_from\_two\_probes}]\label{thm:hamiltonian}
+Let $A$ and $A'$ be Hermitian of order $n$, let $\varepsilon\neq0$, and let $\rho$ bound both spectral radii. If $\E(H_{0,r}(A))=\E(H_{0,r}(A'))$ for $2n-1$ distinct $r>0$, and $\E(H_{\varepsilon,r}(A))=\E(H_{\varepsilon,r}(A'))$ for $2n-1$ distinct $r\ge\lvert\varepsilon\rvert\rho$, then $A$ and $A'$ have the same spectrum.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:decorated}, Theorem~\ref{thm:profile} applied to $\{(\mu-\varepsilon)^2\}$ for both values of $\varepsilon$, and Theorem~\ref{thm:signed}.
+\end{proof}
+
+\begin{theorem}\label{thm:graphs}
+Let $G$ and $H$ be graphs on $n$ vertices. If $\E(G\circ\overline K_r)=\E(H\circ\overline K_r)$ for $2n-1$ distinct positive integers and $\E(G\circ C_r)=\E(H\circ C_r)$ for $2n-1$ distinct integers $r\ge\max\{3,2n-2\}$, then $G$ and $H$ are cospectral. The converse also holds.
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{thm:hamiltonian} with $\varepsilon=2$ and $\rho=n-1$, using \eqref{eq:corona}. The term $n(\E(C_r)-2)$ is the same for both graphs.
+\end{proof}
+
+For $C_6$ and $2K_3$ the shifted squared spectra are $\{0,1,1,9,9,16\}$ and $\{0,0,9,9,9,9\}$, so
+\[
+\E(C_6\circ C_r)-\E(2K_3\circ C_r)=-\sqrt{4r}+2\sqrt{4r+1}-2\sqrt{4r+9}+\sqrt{4r+16}
+\]
+in the admissible range, which equals $-0.0350$ at $r=10$ and behaves like $-12(4r)^{-3/2}$ for large $r$. Figure~\ref{fig:probes} shows both probes. As an end-to-end test of Theorem~\ref{thm:graphs}, we enumerated all labelled graphs with at most seven vertices, grouped them by spectrum, and evaluated both probes at the $2n-1$ smallest admissible values of $r$. Every pair with distinct spectra was separated, while the pendant probe alone failed exactly on the pairs with equal squared spectra (Table~\ref{tab:exhaustive}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.6,every node/.style={circle,fill=black,inner sep=1.2pt}]
+\foreach \i in {0,...,5} \node (a\i) at ({60*\i}:1) {};
+\foreach \i [evaluate=\i as \j using {int(mod(\i+1,6))}] in {0,...,5} \draw (a\i)--(a\j);
+\node[draw=none,fill=none] at (0,-1.6) {$C_6$};
+\begin{scope}[xshift=4cm]\foreach \i in {0,1,2} \node (b\i) at ({90+120*\i}:0.8) {};\draw (b0)--(b1)--(b2)--(b0);\end{scope}
+\begin{scope}[xshift=6.2cm]\foreach \i in {0,1,2} \node (c\i) at ({90+120*\i}:0.8) {};\draw (c0)--(c1)--(c2)--(c0);\end{scope}
+\node[draw=none,fill=none] at (5.1,-1.6) {$2K_3$};
+\end{tikzpicture}\\[4pt]
+\includegraphics[width=0.78\linewidth]{fig_probes.pdf}
+\caption{Benzene $C_6$ and $2K_3$ have equal energy and equal squared spectrum. The pendant probe (squares) vanishes identically, while the ring probe (dots, direct diagonalisation; line, formula \eqref{eq:corona}) separates them.}
+\label{fig:probes}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & spectra & pairs & unseparated by pendant probe & unseparated by both probes\\
+\midrule
+4 & 11 & 55 & 0 & 0\\
+5 & 33 & 528 & 0 & 0\\
+6 & 151 & 11\,325 & 1 & 0\\
+7 & 988 & 487\,578 & 6 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive test of Theorem~\ref{thm:graphs}.}
+\label{tab:exhaustive}
+\end{table}
+
+\section{How many samples are needed?}\label{sec:samples}
+
+Write $\Phi_r(P)=\sum_{a\in P}\sqrt{a+4r}$ for a squared spectrum $P$, so that $F_G(r)=\Phi_r(P)$. The star $K_{1,m}$ has squared spectrum $\{m,m,0^{(m-1)}\}$, and squared spectra of disjoint unions are unions of multisets.
+
+\subsection{The class decomposition} When $P$ and $Q$ consist of integers and $r$ is an integer, write $a+4r=s\,y^2$ with $s$ squarefree. By Besicovitch's theorem the square roots of distinct squarefree integers are linearly independent over $\mathbb{Q}$, so $\Phi_r(P)=\Phi_r(Q)$ if and only if, for every squarefree $s$, the integers $\sum_{a\in P,\ a+4r\in s\sq}\sqrt{(a+4r)/s}$ and the corresponding sums over $Q$ agree. A collision at a set of samples is therefore a system of integer linear equations. We call it \emph{rational} if only $s=1$ occurs for the values whose multiplicities differ.
+
+One-sample collisions need not be rational. Let $G_8$ consist of two copies of the diamond $K_4-e$ joined by a perfect matching between their vertices of degree two, so that $G_8$ is cubic, and let $H_8$ consist of $K_{3,4}$ with a perfect matching added on its side of four vertices, together with an isolated vertex. These graphs have spectra $\{3,1,(-1)^{(4)},\pm\sqrt5\}$ and $\{4,1,0^{(3)},(-1)^{(2)},-3\}$, hence squared spectra $\{9,5^{(2)},1^{(5)}\}$ and $\{16,9,1^{(3)},0^{(3)}\}$, and at $r=1$ both decorated energies equal $6+\sqrt{13}+5\sqrt5$, the classes $s=1$, $5$ and $13$ balancing separately. No one-sample collision with $r\le1000$ has fewer vertices. An exhaustive search over all graphs with at most seven vertices finds none with $r\le1000$, and a search over one graph from each isomorphism class with eight to ten vertices, generated by \texttt{geng} from nauty \cite{McKayPiperno}, finds this pair as the only one on eight vertices with $r\le4$. Among unions of complete bipartite graphs, a search finds no one-sample collision with fewer than eleven vertices and $r\le4$, and there is one with eleven: $K_{3,4}\sqcup2K_2$ and $K_{2,8}\sqcup K_1$ have squared spectra $\{12^{(2)},1^{(4)},0^{(5)}\}$ and $\{16^{(2)},0^{(9)}\}$, and at $r=1$ both decorated energies equal $18+4\sqrt5$.
+
+\subsection{Square arrays give collisions}
+
+\begin{theorem}[\lean{collision\_of\_array}]\label{thm:reduction}
+Let $m_1,\dots,m_{k+1}$ be distinct positive integers and $t_1,\dots,t_k$ nonnegative integers with $m_j+t_l^2=y_{jl}^2$ for all $j,l$. Then there are multisets $P\neq Q$ of the same size with $\Phi_{t_l^2/4}(P)=\Phi_{t_l^2/4}(Q)$ for every $l$. If all $t_l$ are even, they are realised by two star forests of the same order with different squared spectra and equal pendant-decorated energies at the integers $r_l=t_l^2/4$.
+\end{theorem}
+
+\begin{proof}
+The $k\times(k+1)$ integer matrix $(y_{jl}-t_l)$ has a nonzero integer kernel vector $w$. Put $w^\pm=\max(\pm w,0)$, and let $P$ consist of $m_j$ with multiplicity $w_j^+$ together with $\sum_jw_j^-$ zeros, and $Q$ of $m_j$ with multiplicity $w_j^-$ together with $\sum_jw_j^+$ zeros. Since $\sqrt{m_j+4r_l}=y_{jl}$ and $\sqrt{4r_l}=t_l$,
+\[
+\Phi_{r_l}(P)-\Phi_{r_l}(Q)=\sum_jw_jy_{jl}-\Bigl(\sum_jw_j\Bigr)t_l=\sum_jw_j(y_{jl}-t_l)=0,
+\]
+and the multiplicity of $m_j$ differs whenever $w_j\neq0$. For graphs, let $G$ consist of $w_j^+$ copies of $K_{1,m_j}$ and $H$ of $w_j^-$ copies, padded with isolated vertices to a common order $n$. Their squared spectra are $\{m_j^{(2w_j^+)}\}\cup\{0^{(n-2\sum w_j^+)}\}$ and $\{m_j^{(2w_j^-)}\}\cup\{0^{(n-2\sum w_j^-)}\}$, and $F_G(r_l)-F_H(r_l)=2\sum_jw_j(y_{jl}-t_l)=0$.
+\end{proof}
+
+A $(k+2,k)$ square array is brought into this form by translating $A$ by $-\min A$ and $B$ by $+\min A$, and by scaling by $4$ if some $t_l$ is odd.
+
+\begin{corollary}[\lean{four\_samples\_insufficient}]\label{cor:four}
+There is no statement of the form ``two multisets of the same size whose profiles $\Phi_r$ agree at any four positive points are equal''.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:reduction} to the primitive $(6,4)$ array of Levinstein \cite{Levinstein}, which in our normalisation reads
+\[
+t=(2988,5052,12108,34812),\qquad m=(10046592,24561225,115706752,281637972,564578560).
+\]
+Lean checks the twenty identities $m_j+t_l^2=y_{jl}^2$ by kernel computation.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}cp{2.1cm}p{7.6cm}r@{}}
+\toprule
+$k$ & samples $r$ & graphs & order $n$\\
+\midrule
+1 & $1$ & $G_8$ \emph{vs} $H_8$ of Section~\ref{sec:samples} & $8$\\
+2 & $4,\ 64$ & $5K_{1,33}\sqcup K_{1,273}$ \emph{vs} $4K_{1,105}\sqcup20K_1$ & $444$\\
+3 & $1,\ 729,\ 23409$ & $m=(1845,9405,31680,131040)$,\newline $w=(-1312,1848,-968,135)$ & $\approx3.5\times10^{7}$\\
+4 & $1494^2,2526^2,$\newline$6054^2,17406^2$ & $m$ as in Corollary~\ref{cor:four},\newline $w=(40998573,-38799264,15325992,$\newline$\phantom{w=(}-7643020,1653309)$ & $\approx3.1\times10^{15}$\\
+\bottomrule
+\end{tabular}
+\caption{Noncospectral graphs with equal pendant-decorated energies at $k$ samples. For $k\ge3$ the graphs are the star forests of Theorem~\ref{thm:reduction}, with $w_j^+$ copies of $K_{1,m_j}$ on one side and $w_j^-$ on the other, padded by isolated vertices.}
+\label{tab:collisions}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_twosample.pdf}
+\caption{Energy difference of the two $444$-vertex star forests of Table~\ref{tab:collisions}. The four values $0,33,105,273$ are involved, so by Theorem~\ref{thm:zeros}, applied as in the proof of Theorem~\ref{thm:profile}, it has at most two positive zeros, and they lie exactly at $r=4$ and $r=64$. Direct diagonalisation of the decorated graphs gives energies $1832$ and $7128$ for both graphs at these points.}
+\label{fig:two}
+\end{figure}
+
+\subsection{Rational collisions are arithmetically capped}
+
+\begin{proposition}\label{prop:conditional}
+Suppose that two multisets of nonnegative integers of the same size form a rational collision at $k\ge2$ positive integers. Let $S$ be the set of positive values whose multiplicities differ, with differences $w_m$, so that the multiplicity of $0$ differs by $-\sum_mw_m$.
+\begin{enumerate}
+\item If $\sum_mw_m\neq0$, then $\{0\}\cup S$ and $\{4r\}$ form a square array, and $|S|\ge3$.
+\item If $\sum_mw_m=0$, then $S$ and $\{4r\}$ form a square array, $|S|\ge3$, and $|S|=3$ forces $k\le3$.
+\end{enumerate}
+Consequently, assuming the Bombieri--Lang conjecture, there is an absolute constant $K_0$ such that rational collisions exist only for $k\le\max(K_0,3)$. Unconditionally $K_0\ge4$.
+\end{proposition}
+
+\begin{proof}
+Write $t=\sqrt{4r}$, $y_m=\sqrt{m+t^2}$ and $c_m(t)=y_m-t=m/(y_m+t)$. In case~(1) the value $0$ takes part, so $t$ is an integer at every sample, which is the array statement, and the collision reads $\sum_mw_mc_m(t)=0$. A single term cannot vanish, and for $S=\{m_1,m_2\}$ the ratio $c_{m_1}/c_{m_2}$ would take one value at $k\ge2$ points. However, $\log(c_{m_1}/c_{m_2})=\log(m_1/m_2)+\operatorname{arsinh}(t/\sqrt{m_2})-\operatorname{arsinh}(t/\sqrt{m_1})$ has derivative $(m_2+t^2)^{-1/2}-(m_1+t^2)^{-1/2}$ of constant sign, so the ratio is strictly monotone. In case~(2) the collision reads $\sum_mw_my_m=0$, which is impossible for $|S|\le2$ since it would force $y_{m_1}=y_{m_2}$. For $S=\{m_1,m_2,m_3\}$, each sample is a distinct point of the curve $y_2^2-y_1^2=m_2-m_1$, $y_3^2-y_1^2=m_3-m_1$, whose projective closure is a smooth intersection of two diagonal quadrics in $\mathbb{P}^3$, because the binary quartic $\det(\lambda Q_1+\mu Q_2)$ has four distinct roots. It is therefore an irreducible quartic of genus one that spans $\mathbb{P}^3$. The sample points lie on the plane $\sum w_my_m=0$, which also contains the point $[1:1:1:0]$ at infinity because $\sum w_m=0$, so Bézout's theorem allows at most three samples. In all remaining cases the array has a side with at least four elements and $k$ elements on the other side. Assuming Bombieri--Lang, the uniformity theorem of Caporaso, Harris and Mazur then bounds $k$ absolutely, as observed in \cite{AABL}. The $(6,4)$ array gives $K_0\ge4$.
+\end{proof}
+
+The mechanism behind Table~\ref{tab:collisions} is therefore arithmetically capped, which also explains why each additional sample costs many orders of magnitude in graph size.
+
+\begin{question}
+Let $s(n)$ be the least $s$ such that equality of $F_G$ and $F_H$ at any $s$ positive integers forces equal squared spectra for all graphs of order $n$. We know $s(n)\le 2n-1$ and $\sup_ns(n)\ge5$. Is $\sup_ns(n)$ finite? Non-rational collisions, such as the eight-vertex example, mix several squarefree classes and are not controlled by Proposition~\ref{prop:conditional}.
+\end{question}
+
+\section{Searching for square arrays}\label{sec:search}
+
+We searched for arrays in the normalised form $\{0,m_1,\dots,m_s\}+\{t_1^2,\dots,t_4^2\}\subseteq\sq$ with $0\le t_1<\dots<t_4\le L$. For each pair $t_1<t_2$, all $m>0$ with $m+t_1^2$ and $m+t_2^2$ square are read off from the divisor pairs of $t_2^2-t_1^2$. The remaining two values of $t$ are then found by factorising each candidate $m$ and intersecting bit sets indexed by the candidates. Each $4$-set is found once, from its two smallest elements. The multithreaded C\texttt{++} implementation recovers Guy's $(4,4)$ example in under a second.
+
+With $L=20000$ the search finds $26$ primitive $(5,4)$ arrays. In the standard form of \cite{Levinstein}, where $0\in B$ and $A=\{X_i^2\}$, they include exactly the five arrays with $\max X_i\le10^4$ listed there, and three of them lie outside the range $\max X_i\le40000$ searched in \cite{Levinstein}:
+\begin{align*}
+X&=(18,6192,8048,35837,48528), & D&=(35069760,151437312,374886720),\\
+X&=(720,4440,7320,10380,42372), & D&=(21760000,96602625,245846016),\\
+X&=(1320,2904,7755,13560,48840), & D&=(12911184,70848000,356224000),
+\end{align*}
+with $B=\{0\}\cup D$. All three have $\gcd(A\cup B)=1$. A complete run with $L=50000$, restricted to arrays with at least five positive $m_j$, finds exactly one array, namely Levinstein's $(6,4)$ array. So in our normalisation there is no other $(6,4)$ array, and no $(7,4)$ array, with all $t_l\le50000$.
+
+A second implementation, written for a GPU, organises the same search differently. For each $t_1$ it lists every pair $(m,t)$ with $t\le L$ and $m+t_1^2$, $m+t^2$ square, sorts these pairs by $m$, and keeps a triple $(t_1,t_a,t_b)$ only if at least five values of $m$ reach it. The surviving $4$-sets are then recomputed exactly in $128$-bit integer arithmetic. For arrays with at least three positive $m_j$ it reproduces the output of the first program exactly, $102$ arrays with $L=2000$ and $2105$ with $L=8000$, and with $L=50000$ it finds the same single array with five. With $L=200000$, which took $68$ minutes on a laptop GPU, it finds eight arrays with five positive $m_j$ and none with six. Five of them are Levinstein's array and the arrays obtained from it by multiplying every element by $c^2$ for $c=2,3,4,5$. The other three are primitive, and Table~\ref{tab:new64} lists them in the standard form of \cite{Levinstein}. Each has $\gcd(A\cup B)=1$ and $\max X_i>40000$, so all three lie outside the range searched in \cite{Levinstein}. In our normalisation their values of $t$ are $(6587,26712,99288,188712)$, $(6720,37968,64680,139920)$ and $(47898,77052,144477,198180)$. Hence, if the GPU program is correct beyond $L=50000$, the primitive $(6,4)$ arrays with all $t_l\le200000$ are exactly these three and Levinstein's, and there is no $(7,4)$ array in this range.
+
+To look for larger arrays we searched for rational points of bounded height on the curves $\{x:x+b\in\sq\ \text{for all}\ b\in B\}$, of genus $5$ for $|B|=4$ and genus $17$ for $|B|=5$. Writing $x=X/\lambda^2$ turns this into an integer problem whose candidates are listed by the divisors of $\lambda^2(b_2-b_1)$. There is no point beyond the six integer ones on the curve of the $(6,4)$ array with $\lambda\le10^6$, and there is none extending nine $(5,4)$ arrays on their five-element side with $\lambda\le2\times10^5$. So there is no $(7,4)$ or $(5,5)$ extension of small height, in agreement with the genus count and with the report in \cite{Levinstein} that no $(5,5)$ array has $\max X_i\le40000$.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+$X$ & $D$\\
+\midrule
+$(6587,22715,56645,133595,199205,272915)$ & $(670142375,9814718375,35568830375)$\\
+$(6720,15855,26880,45440,69510,129290)$ & $(1396410624,4138344000,19532448000)$\\
+$(47898,60390,113498,197190,381402,508410)$ & $(3642792300,18579385125,36981093996)$\\
+\bottomrule
+\end{tabular}
+\caption{The three primitive $(6,4)$ arrays other than Levinstein's found by the GPU search with all $t_l\le200000$, in the standard form $A=\{X_i^2\}$, $B=\{0\}\cup D$.}
+\label{tab:new64}
+\end{table}
+
+\section{Formal verification and reproducibility}\label{sec:formal}
+
+The following statements are proved in Lean~4 (v4.36.0) with Mathlib, without \lean{sorry}, and depend only on Lean's standard axioms: \lean{zeros\_lt\_card} (Theorem~\ref{thm:zeros}), \lean{sqrt\_profile\_injective} (Theorem~\ref{thm:profile}), \lean{signed\_recovery} (Theorem~\ref{thm:signed}), \lean{spectrum\_from\_two\_probes} (the multiset form of Theorem~\ref{thm:hamiltonian}), \lean{pair\_energy} (the $2\times2$ identity of Proposition~\ref{prop:decorated}), \lean{collision\_of\_array} (Theorem~\ref{thm:reduction}, multiset form), \lean{four\_samples\_insufficient} (Corollary~\ref{cor:four}), and certificates for the three new $(5,4)$ and the three new $(6,4)$ arrays, covering their $132$ square identities, distinctness and primitivity. The spectral computations of Section~\ref{sec:decorated} and the passage from star forests to squared spectra are classical and are not formalised.
+
+Every array and every collision identity was checked exactly in three independent systems: Python integer arithmetic, a C program using GMP that shares no code with the searches, and MATLAB's Symbolic Math Toolbox. Two computations were repeated by a second, independent program. The exhaustive test of Theorem~\ref{thm:graphs} for $n\le7$ was repeated by a Julia program, which groups graphs exactly by their integer characteristic polynomials, settles every near tie in arithmetic of up to $512$ bits, and extends the test to $n\le10$. The array search was repeated by the GPU program with $L=2000$ and $L=8000$ for arrays with at least three positive $m_j$, and with $L=50000$ for arrays with at least five. Every other enumeration and search comes from a single implementation, and every hit it produced was rechecked exactly. The one-sample collisions on eight and eleven vertices and the two-sample collision were also checked by building the decorated graphs and computing their spectra, with \texttt{eig} in MATLAB and with LAPACK from Fortran, and the formula \eqref{eq:corona} was checked against direct diagonalisation as described in Section~\ref{sec:decorated}. The Lean project, the search programs and the verification scripts accompany this paper.
+
+\subsection*{Priority note}
+The $(5,4)$ and $(6,4)$ arrays used here, apart from the three new $(5,4)$ arrays and the three new $(6,4)$ arrays, are due to Levinstein \cite{Levinstein}. We found the smallest of them independently, two days after his preprint appeared. The corona spectra are classical \cite{BarikPatiSarma,McLemanMcNicholas}, and zero bounds for sums of shifted powers belong to the Laguerre--Descartes tradition \cite{PolyaSzego,KarlinStudden}. To our knowledge the following are new: the finite recovery theorems, the periodicity argument, the link between square arrays and decorated graph energies, Proposition~\ref{prop:conditional}, the explicit collisions and the six new arrays. Our literature search did not include MathSciNet or zbMATH.
+
+\begin{thebibliography}{99}
+\bibitem{AABL} N.~Alon, O.~Angel, I.~Benjamini and E.~Lubetzky, Sums and products along sparse graphs, \emph{Israel J. Math.} \textbf{188} (2012) 353--384.
+\bibitem{BarikPatiSarma} S.~Barik, S.~Pati and B.~K.~Sarma, The spectrum of the corona of two graphs, \emph{SIAM J. Discrete Math.} \textbf{21} (2007) 47--56.
+\bibitem{Bonifacio2008} A.~S.~Bonifácio, C.~T.~M.~Vinagre and N.~M.~M.~de Abreu, Constructing pairs of equienergetic and non-cospectral graphs, \emph{Appl. Math. Lett.} \textbf{21} (2008) 338--341.
+\bibitem{Choudhry} A.~Choudhry, Two sets of integers such that all elements of the sumset of the two sets are perfect squares, \emph{Integers} \textbf{26} (2026) \#A66; arXiv:2508.07806.
+\bibitem{DujellaElsholtz} A.~Dujella and C.~Elsholtz, Sumsets being squares, \emph{Acta Math. Hungar.} \textbf{141} (2013) 353--357.
+\bibitem{ElsholtzWurzinger} C.~Elsholtz and L.~Wurzinger, Sumsets in the set of squares, \emph{Q. J. Math.} \textbf{75} (2024) 1243--1254.
+\bibitem{FruchtHarary} R.~Frucht and F.~Harary, On the corona of two graphs, \emph{Aequationes Math.} \textbf{4} (1970) 322--325.
+\bibitem{Gutman1978} I.~Gutman, The energy of a graph, \emph{Ber. Math.-Statist. Sekt. Forschungszentrum Graz} \textbf{103} (1978) 1--22.
+\bibitem{Guy} R.~K.~Guy, \emph{Unsolved Problems in Number Theory}, 3rd ed., Springer, New York, 2004, Problem D14.
+\bibitem{KarlinStudden} S.~Karlin and W.~J.~Studden, \emph{Tchebycheff Systems: With Applications in Analysis and Statistics}, Interscience, New York, 1966.
+\bibitem{Levinstein} S.~Levinstein, Explicit $(5,4)$ and $(6,4)$ integer sumsets of perfect squares, preprint, Zenodo, doi:10.5281/zenodo.24581044 (2026).
+\bibitem{LiShiGutman} X.~Li, Y.~Shi and I.~Gutman, \emph{Graph Energy}, Springer, New York, 2012.
+\bibitem{McKayPiperno} B.~D.~McKay and A.~Piperno, Practical graph isomorphism, II, \emph{J. Symbolic Comput.} \textbf{60} (2014) 94--112.
+\bibitem{McLemanMcNicholas} C.~McLeman and E.~McNicholas, Spectra of coronae, \emph{Linear Algebra Appl.} \textbf{435} (2011) 998--1007.
+\bibitem{PolyaSzego} G.~Pólya and G.~Szegő, \emph{Problems and Theorems in Analysis II}, Springer, Berlin, 1976, Part~V.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,34 @@
+(5,4) Levinstein #1 : all 20 sums square
+(6,4) Levinstein    : all 24 sums square
+(5,4) re-found #1   : all 20 sums square
+(5,4) re-found #2   : all 20 sums square
+(5,4) re-found #3   : all 20 sums square
+(5,4) re-found #4   : all 20 sums square
+new (5,4) #1        : all 20 sums square
+new (5,4) #2        : all 20 sums square
+new (5,4) #3        : all 20 sums square
+new (6,4) #1        : all 24 sums square
+new (6,4) #2        : all 24 sums square
+new (6,4) #3        : all 24 sums square
+11-vertex one-sample collision (r = 1):
+    class sqrt(1): G 18, H 18
+    class sqrt(5): G 4, H 4
+  identity holds exactly
+8-vertex one-sample collision (r = 1):
+    class sqrt(13): G 1, H 1
+    class sqrt(1): G 6, H 6
+    class sqrt(5): G 5, H 5
+  identity holds exactly
+2-sample collision:
+    t = 4 (r = t^2/4):  sum = 0
+    t = 16 (r = t^2/4):  sum = 0
+3-sample collision:
+    t = 2 (r = t^2/4):  sum = 0
+    t = 54 (r = t^2/4):  sum = 0
+    t = 306 (r = t^2/4):  sum = 0
+4-sample collision:
+    t = 2988 (r = t^2/4):  sum = 0
+    t = 5052 (r = t^2/4):  sum = 0
+    t = 12108 (r = t^2/4):  sum = 0
+    t = 34812 (r = t^2/4):  sum = 0
+collision identities hold: k=2 1, k=3 1, k=4 1

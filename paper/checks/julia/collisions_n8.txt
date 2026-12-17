@@ -1,0 +1,3 @@
+# One-sample collisions among graphs on 8 vertices: r, then the edge lists of two graphs
+# with different squared spectra whose pendant-decorated energies agree at that r (512-bit check).
+1  [(1, 4), (2, 5), (3, 5), (2, 6), (3, 6), (5, 6), (1, 7), (2, 7), (4, 7), (1, 8), (3, 8), (4, 8)]  [(1, 5), (2, 5), (3, 5), (1, 6), (2, 6), (3, 6), (1, 7), (2, 7), (3, 7), (5, 7), (1, 8), (2, 8), (3, 8), (6, 8)]

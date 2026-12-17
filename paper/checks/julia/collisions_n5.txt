@@ -1,0 +1,2 @@
+# One-sample collisions among graphs on 5 vertices: r, then the edge lists of two graphs
+# with different squared spectra whose pendant-decorated energies agree at that r (512-bit check).

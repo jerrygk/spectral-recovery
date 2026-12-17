@@ -1,0 +1,14 @@
+--- (1) direct diagonalisation of G o K_r-bar, H o K_r-bar ---
+r =   4   E(G o K_r) = 1832.0000000000   E(H o K_r) = 1832.0000000000   diff = +4.547e-13
+r =  64   E(G o K_r) = 7128.0000000000   E(H o K_r) = 7128.0000000000   diff = +8.185e-12
+r =   5   E(G o K_r) = 2038.9983169899   E(H o K_r) = 2039.2939954798   diff = -2.957e-01
+--- (2) exact symbolic checks ---
+k=2 small              4x2  all sums perfect squares: 1
+k=3                    5x3  all sums perfect squares: 1
+(5,4) Levinstein #1    5x4  all sums perfect squares: 1
+(6,4) Levinstein       6x4  all sums perfect squares: 1
+4-sample identity at r = t^2/4 = 2232036 :  0
+4-sample identity at r = t^2/4 = 6380676 :  0
+4-sample identity at r = t^2/4 = 36650916 :  0
+4-sample identity at r = t^2/4 = 302968836 :  0
+off-sample r = 1 : 13516660259.7

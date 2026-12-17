@@ -1,0 +1,21 @@
+n = 6, mode = labelled, 0.2 s to read and classify
+  graphs read                  32768
+  distinct spectra             151
+  distinct squared spectra     150
+  threads                      14
+
+  Theorem test: pendant at r = 1..11, ring at r = 10..20
+  pairs of distinct spectra     11325
+  unseparated by pendant probe  1
+  unseparated by both probes    0
+  pairs recomputed at 512 bits  0
+  largest Float64 error seen    7.1e-15
+  min separation, both probes   3.840869e-04
+
+  One-sample search: pendant probe at a single r in 1..4, over 150 squared spectra
+  r = 1: Float64 pairs closer than 1e-09: 0, 512-bit check: 0 tied (0 s)
+  r = 2: Float64 pairs closer than 1e-09: 0, 512-bit check: 0 tied (0 s)
+  r = 3: Float64 pairs closer than 1e-09: 0, 512-bit check: 0 tied (0 s)
+  r = 4: Float64 pairs closer than 1e-09: 0, 512-bit check: 0 tied (0 s)
+
+  total time 0.9 s

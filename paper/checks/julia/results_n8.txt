@@ -1,0 +1,23 @@
+n = 8, mode = geng, 0.1 s to read and classify
+  graphs read                  12346
+  distinct spectra             11453
+  distinct squared spectra     11407
+  graphs with a cospectral mate 1722
+  threads                      14
+
+  Theorem test: pendant at r = 1..15, ring at r = 14..28
+  pairs of distinct spectra     65579878
+  unseparated by pendant probe  48
+  unseparated by both probes    0
+  pairs recomputed at 512 bits  0
+  largest Float64 error seen    1.4e-14
+
+  One-sample search: pendant probe at a single r in 1..4, over 11407 squared spectra
+  r = 1: Float64 pairs closer than 1e-09: 1, 512-bit check: 1 tied (0 s)
+    collision: edges [(1, 4), (2, 5), (3, 5), (2, 6), (3, 6), (5, 6), (1, 7), (2, 7), (4, 7), (1, 8), (3, 8), (4, 8)]
+           vs edges [(1, 5), (2, 5), (3, 5), (1, 6), (2, 6), (3, 6), (1, 7), (2, 7), (3, 7), (5, 7), (1, 8), (2, 8), (3, 8), (6, 8)]
+  r = 2: Float64 pairs closer than 1e-09: 0, 512-bit check: 0 tied (0 s)
+  r = 3: Float64 pairs closer than 1e-09: 0, 512-bit check: 0 tied (0 s)
+  r = 4: Float64 pairs closer than 1e-09: 0, 512-bit check: 0 tied (0 s)
+
+  total time 0.8 s

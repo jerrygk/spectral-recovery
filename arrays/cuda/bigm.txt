@@ -1,0 +1,18 @@
+L=100000 UMAX=1: (t1, m) with m >= 2^64 in some M(t): 90911872; in >= 2 of the M(t): 0; in >= 3: 0
+  (0.2 s wall)
+t1=5423 s=4586437273 shared by 3 t's
+t1=14704 s=4325608136 shared by 3 t's
+t1=33798 s=4569726198 shared by 3 t's
+t1=33960 s=5027693520 shared by 3 t's
+t1=39686 s=6015538714 shared by 3 t's
+t1=45475 s=4595041595 shared by 3 t's
+t1=45925 s=5072028005 shared by 3 t's
+t1=47522 s=5978606978 shared by 3 t's
+t1=52645 s=4629541915 shared by 3 t's
+t1=63626 s=4957349674 shared by 3 t's
+t1=70789 s=5505960101 shared by 3 t's
+t1=75121 s=5695108751 shared by 3 t's
+t1=78741 s=5127550101 shared by 3 t's
+t1=81770 s=5308350890 shared by 3 t's
+L=200000 UMAX=4: (t1, m) with m >= 2^64 in some M(t): 10294138549; in >= 2 of the M(t): 275475; in >= 3: 14
+  (5.0 s wall)

@@ -1,0 +1,18 @@
+new (5,4) #1: all 20 sums perfect squares: 1, gcd = 1
+new (5,4) #2: all 20 sums perfect squares: 1, gcd = 1
+new (5,4) #3: all 20 sums perfect squares: 1, gcd = 1
+r = 1:  E(G o K_r) = 26.944271909999   E(H o K_r) = 26.944271909999   diff = +0.00e+00
+r = 2:  E(G o K_r) = 35.086407533730   E(H o K_r) = 35.253803093848   diff = -1.67e-01
+r = 3:  E(G o K_r) = 41.540672148677   E(H o K_r) = 41.759919780498   diff = -2.19e-01
+exact symbolic difference at r = 1: 0   (value of each side: 4*5^(1/2) + 18)
+new (6,4) #1: all 24 sums perfect squares: 1, gcd = 1
+new (6,4) #2: all 24 sums perfect squares: 1, gcd = 1
+new (6,4) #3: all 24 sums perfect squares: 1, gcd = 1
+8-vertex pair, eigenvalues of G: [-2.23607 -1 -1 -1 -1 1 2.23607 3]
+8-vertex pair, eigenvalues of H: [-3 -1 -1 -2.22045e-16 -2.56585e-49 2.56585e-49 1 4]
+r = 1:  E(G o K_r) = 20.785891162963   E(H o K_r) = 20.785891162963   diff = -3.55e-15
+r = 2:  E(G o K_r) = 26.334208176546   E(H o K_r) = 26.507366485423   diff = -1.73e-01
+r = 3:  E(G o K_r) = 30.856543323511   E(H o K_r) = 31.083036988890   diff = -2.26e-01
+characteristic polynomials: G [x - 3, x - 1, x^2 - 5, x + 1, x + 1, x + 1, x + 1],  H [x, x, x, x - 1, x + 3, x - 4, x + 1, x + 1]
+squared spectra are the eigenvalues of A^2: G 1, H 1
+exact symbolic difference at r = 1: 0   (value of each side: 5*5^(1/2) + 13^(1/2) + 6)
